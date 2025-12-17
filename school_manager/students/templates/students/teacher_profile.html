@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>پروفایل علمدار - سامانه علمداران</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Tahoma', sans-serif;
+        }
+
+        /* متغیرهای CSS برای تم */
+        :root {
+            --primary: #667eea;
+            --primary-dark: #5a6fd8;
+            --secondary: #764ba2;
+            --bg-color: #f5f7fb;
+            --card-bg: rgba(255, 255, 255, 0.95);
+            --text-color: #333;
+            --input-bg: #f8f9fa;
+            --border-color: #e1e5e9;
+            --shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        [data-theme="dark"] {
+            --bg-color: #1a1a1a;
+            --card-bg: rgba(40, 40, 40, 0.95);
+            --text-color: #ffffff;
+            --input-bg: #2d2d2d;
+            --border-color: #444;
+            --shadow: 0 4px 12px rgba(0,0,0,0.3);
+        }
+
+        /* دکمه تغییر تم */
+        .theme-toggle {
+            position: fixed;
+            top: 15px;
+            left: 15px;
+            background: var(--card-bg);
+            border: 2px solid var(--border-color);
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 1.1rem;
+            transition: all 0.3s ease;
+            z-index: 1000;
+            box-shadow: var(--shadow);
+        }
+
+        .theme-toggle:hover {
+            transform: rotate(30deg);
+            border-color: var(--primary);
+        }
+
+        /* استایل body با متغیرها */
+        body {
+            background: var(--bg-color);
+            color: var(--text-color);
+            padding: 20px;
+            transition: all 0.3s ease;
+        }
+
+        /* بقیه استایل‌ها با متغیرها */
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: var(--card-bg);
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: var(--shadow);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid var(--primary);
+        }
+
+        .profile-content {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 30px;
+        }
+
+        .profile-sidebar {
+            background: var(--input-bg);
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .profile-avatar {
+            width: 120px;
+            height: 120px;
+            background: var(--primary);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+            font-size: 3rem;
+            color: white;
+        }
+
+        .profile-main {
+            padding: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: var(--text-color);
+        }
+
+        .form-group input, .form-group textarea, .form-group select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid var(--border-color);
+            border-radius: 5px;
+            background: var(--input-bg);
+            color: var(--text-color);
+        }
+
+        .btn {
+            background: var(--primary);
+            color: white;
+            padding: 12px 25px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .btn:hover {
+            background: var(--primary-dark);
+        }
+
+        .back-btn {
+            display: inline-block;
+            background: var(--secondary);
+            color: white;
+            padding: 10px 20px;
+            text-decoration: none;
+            border-radius: 5px;
+            margin-top: 20px;
+            transition: all 0.3s ease;
+        }
+
+        .back-btn:hover {
+            opacity: 0.9;
+        }
+    </style>
+</head>
+<body>
+    <!-- دکمه تغییر تم اینجا -->
+    <button class="theme-toggle" id="themeToggle" aria-label="تغییر تم">🌙</button>
+
+    <div class="container">
+        <div class="header">
+            <h1>👤 پروفایل علمدار</h1>
+            <p>مدیریت اطلاعات شخصی و حساب کاربری</p>
+        </div>
+
+        <div class="profile-content">
+            <div class="profile-sidebar">
+                <div class="profile-avatar">
+                    {{ request.user.first_name|first }}{{ request.user.last_name|first }}
+                </div>
+                <h3>{{ request.user.first_name }} {{ request.user.last_name }}</h3>
+                <p>{{ teacher.subject }}</p>
+                <p>سابقه: {{ teacher.experience_years }} سال</p>
+            </div>
+
+            <div class="profile-main">
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="form-group">
+                        <label>نام</label>
+                        <input type="text" name="first_name" value="{{ request.user.first_name }}">
+                    </div>
+                    <div class="form-group">
+                        <label>نام خانوادگی</label>
+                        <input type="text" name="last_name" value="{{ request.user.last_name }}">
+                    </div>
+                    <div class="form-group">
+                        <label>ایمیل</label>
+                        <input type="email" name="email" value="{{ request.user.email|default:'' }}">
+                    </div>
+                    <div class="form-group">
+                        <label>شماره تماس</label>
+                        <input type="tel" name="phone_number" value="{{ teacher.phone_number }}">
+                    </div>
+                    <div class="form-group">
+                        <label>درس تدریس</label>
+                        <input type="text" name="subject" value="{{ teacher.subject }}">
+                    </div>
+                    <div class="form-group">
+                        <label>سابقه تدریس (سال)</label>
+                        <input type="number" name="experience_years" value="{{ teacher.experience_years }}">
+                    </div>
+                    <div class="form-group">
+                        <label>توضیحات</label>
+                        <textarea name="bio" rows="4">{{ teacher.bio|default:'' }}</textarea>
+                    </div>
+                    <button type="submit" class="btn">💾 ذخیره تغییرات</button>
+                </form>
+            </div>
+        </div>
+
+        <div style="text-align: center; margin-top: 30px;">
+            <a href="{% url 'teacher_dashboard' %}" class="back-btn">🔙 بازگشت به داشبورد</a>
+        </div>
+    </div>
+
+    <script>
+        // مدیریت تغییر تم
+        const themeToggle = document.getElementById('themeToggle');
+        const body = document.body;
+        
+        // بررسی وضعیت تم از localStorage
+        const currentTheme = localStorage.getItem('theme') || 'light';
+        body.setAttribute('data-theme', currentTheme);
+        updateThemeIcon(currentTheme);
+
+        // تغییر تم با کلیک روی دکمه
+        themeToggle.addEventListener('click', function() {
+            const currentTheme = body.getAttribute('data-theme');
+            const newTheme = currentTheme === 'light' ? 'dark' : 'light';
+            
+            body.setAttribute('data-theme', newTheme);
+            localStorage.setItem('theme', newTheme);
+            updateThemeIcon(newTheme);
+            
+            // افزودن انیمیشن به دکمه
+            this.style.transform = 'rotate(360deg)';
+            setTimeout(() => {
+                this.style.transform = 'rotate(0deg)';
+            }, 300);
+        });
+
+        function updateThemeIcon(theme) {
+            themeToggle.textContent = theme === 'light' ? '🌙' : '☀️';
+            themeToggle.setAttribute('aria-label', 
+                theme === 'light' ? 'فعال کردن تم تاریک' : 'فعال کردن تم روشن');
+        }
+
+        // تغییر خودکار تم بر اساس ساعت
+        function setThemeByTime() {
+            const hour = new Date().getHours();
+            const isNight = hour >= 18 || hour < 6;
+            
+            if (isNight && !localStorage.getItem('theme')) {
+                body.setAttribute('data-theme', 'dark');
+                updateThemeIcon('dark');
+            }
+        }
+
+        // اجرای تغییر تم بر اساس ساعت (فقط اگر کاربر قبلاً تمی انتخاب نکرده باشد)
+        setThemeByTime();
+    </script>
+</body>
+</html>

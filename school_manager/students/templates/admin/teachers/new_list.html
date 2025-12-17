@@ -1,0 +1,68 @@
+{% extends "admin/base_site.html" %}
+{% load static %}
+{% load i18n %}
+
+{% block content %}
+<div id="content-main">
+    <div class="module">
+        <h1>{{ title }}</h1>
+        <div style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); color: white; padding: 15px; border-radius: 5px; margin-bottom: 20px;">
+            <h2 style="margin: 0; font-size: 1.5em;">
+                🆕 تعداد {{ teachers_count }} علمدار جدید
+            </h2>
+        </div>
+
+        <table style="width: 100%; background: white; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
+            <thead>
+                <tr style="background: linear-gradient(135deg, #00bcd4 0%, #0097a7 100%); color: white;">
+                    <th style="padding: 12px; text-align: right;">نام علمدار</th>
+                    <th style="padding: 12px; text-align: right;">درس تدریس</th>
+                    <th style="padding: 12px; text-align: center;">سابقه تدریس</th>
+                    <th style="padding: 12px; text-align: right;">شماره تماس</th>
+                    <th style="padding: 12px; text-align: right;">تاریخ استخدام</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for teacher in teachers %}
+                <tr style="border-bottom: 1px solid #eee; {% cycle 'background: #f9f9f9;' 'background: white;' %}">
+                    <td style="padding: 12px;">
+                        <strong>👨‍🏫 {{ teacher.user.first_name }} {{ teacher.user.last_name }}</strong>
+                    </td>
+                    <td style="padding: 12px;">
+                        <span style="background: #2196F3; color: white; padding: 4px 8px; border-radius: 12px; font-size: 0.9em;">
+                            {{ teacher.subject }}
+                        </span>
+                    </td>
+                    <td style="padding: 12px; text-align: center;">
+                        <span style="background: #FF9800; color: white; padding: 4px 8px; border-radius: 12px; font-size: 0.9em;">
+                            {{ teacher.experience_years }} سال
+                        </span>
+                    </td>
+                    <td style="padding: 12px; direction: ltr; font-family: monospace;">
+                        {{ teacher.phone_number }}
+                    </td>
+                    <td style="padding: 12px; font-family: Tahoma;">
+                        <span style="background: #4CAF50; color: white; padding: 4px 8px; border-radius: 12px;">
+                            {{ teacher.hire_date|date:"Y/m/d" }}
+                        </span>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5" style="padding: 20px; text-align: center; color: #666;">
+                        هیچ علمدار جدیدی یافت نشد
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <div style="margin-top: 20px; text-align: left;">
+            <a href="{% url 'admin:students_teacher_changelist' %}" 
+               style="background: #6c757d; color: white; padding: 10px 20px; border-radius: 5px; text-decoration: none;">
+                ← بازگشت به لیست اصلی
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

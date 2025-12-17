@@ -1,0 +1,85 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: fa\n"
+
+# منوها
+msgid "Home"
+msgstr "صفحه اصلی"
+
+msgid "Password"
+msgstr "رمز عبور"
+
+msgid "Username"
+msgstr "نام کاربری"
+
+msgid "Log in"
+msgstr "ورود"
+
+msgid "Log out"
+msgstr "خروج"
+
+# عملیات
+msgid "Add"
+msgstr "افزودن"
+
+msgid "Change"
+msgstr "ویرایش"
+
+msgid "Delete"
+msgstr "حذف"
+
+msgid "Save"
+msgstr "ذخیره"
+
+msgid "Search"
+msgstr "جستجو"
+
+msgid "Filter"
+msgstr "فیلتر"
+
+msgid "Add %s"
+msgstr "افزودن %s"
+
+msgid "Change %s"
+msgstr "ویرایش %s"
+
+# دانش‌آموزان
+msgid "student"
+msgstr "دانش‌آموز"
+
+msgid "students"
+msgstr "دانش‌آموزان"
+
+msgid "first name"
+msgstr "نام"
+
+msgid "last name"
+msgstr "نام خانوادگی"
+
+msgid "national code"
+msgstr "کد ملی"
+
+msgid "age"
+msgstr "سن"
+
+msgid "grade"
+msgstr "صنف"
+
+msgid "gender"
+msgstr "جنسیت"
+
+msgid "phone number"
+msgstr "شماره تماس"
+
+msgid "address"
+msgstr "آدرس"
+
+msgid "registration date"
+msgstr "تاریخ ثبت نام"
+
+msgid "Students"
+msgstr "حکمت جویان"
+
+msgid "Student"
+msgstr "حکمت جو"

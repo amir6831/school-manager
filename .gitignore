@@ -1,0 +1,19 @@
+# Virtual Environment
+school_env/
+
+# Python
+__pycache__/
+*.pyc
+*.log
+
+# Django
+school_manager/db.sqlite3
+school_manager/media/
+school_manager/staticfiles/
+
+# IDE
+.vscode/
+
+# OS
+.DS_Store
+Thumbs.db

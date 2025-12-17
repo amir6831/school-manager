@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مدیریت تکالیف - سامانه علمداران</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Tahoma', sans-serif;
+        }
+        
+        /* متغیرهای CSS برای تم */
+        :root {
+            --primary: #667eea;
+            --primary-dark: #5a6fd8;
+            --secondary: #764ba2;
+            --bg-color: #f5f7fb;
+            --card-bg: rgba(255, 255, 255, 0.95);
+            --text-color: #333;
+            --input-bg: #f8f9fa;
+            --border-color: #e1e5e9;
+            --shadow: 0 4px 12px rgba(0,0,0,0.1);
+            --success: #4CAF50;
+            --info: #2196F3;
+            --pink: #E91E63;
+            --warning: #FF9800;
+            --danger: #f44336;
+        }
+
+        [data-theme="dark"] {
+            --bg-color: #1a1a1a;
+            --card-bg: rgba(40, 40, 40, 0.95);
+            --text-color: #ffffff;
+            --input-bg: #2d2d2d;
+            --border-color: #444;
+            --shadow: 0 4px 12px rgba(0,0,0,0.3);
+            --success: #4CAF50;
+            --info: #64b5f6;
+            --pink: #f48fb1;
+            --warning: #ffb74d;
+            --danger: #ef5350;
+        }
+
+        /* دکمه تغییر تم */
+        .theme-toggle {
+            position: fixed;
+            top: 15px;
+            left: 15px;
+            background: var(--card-bg);
+            border: 2px solid var(--border-color);
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 1.1rem;
+            transition: all 0.3s ease;
+            z-index: 1000;
+            box-shadow: var(--shadow);
+        }
+
+        .theme-toggle:hover {
+            transform: rotate(30deg);
+            border-color: var(--primary);
+        }
+
+        body {
+            background: var(--bg-color);
+            color: var(--text-color);
+            padding: 20px;
+            transition: all 0.3s ease;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: var(--card-bg);
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            transition: all 0.3s ease;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid var(--primary);
+        }
+        
+        .header h1 {
+            color: var(--text-color);
+            margin-bottom: 10px;
+        }
+        
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+        
+        .stat-card {
+            background: var(--input-bg);
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            border: 1px solid var(--border-color);
+        }
+        
+        .stat-number {
+            font-size: 2rem;
+            font-weight: bold;
+            color: var(--primary);
+            margin-bottom: 5px;
+        }
+        
+        .actions {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+        
+        .btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 500;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+        }
+        
+        .btn-secondary {
+            background: var(--secondary);
+            color: white;
+        }
+        
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+        
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+        }
+        
+        .homework-list {
+            background: var(--card-bg);
+            border-radius: 10px;
+            overflow: hidden;
+            border: 1px solid var(--border-color);
+        }
+        
+        .homework-item {
+            padding: 20px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            transition: all 0.3s ease;
+        }
+        
+        .homework-item:hover {
+            background: var(--input-bg);
+        }
+        
+        .homework-item:last-child {
+            border-bottom: none;
+        }
+        
+        .homework-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            flex-shrink: 0;
+        }
+        
+        .homework-info {
+            flex: 1;
+            min-width: 0;
+        }
+        
+        .homework-title {
+            font-weight: bold;
+            font-size: 1.1rem;
+            margin-bottom: 5px;
+            color: var(--text-color);
+        }
+        
+        .homework-meta {
+            display: flex;
+            gap: 15px;
+            font-size: 0.85rem;
+            color: var(--text-color);
+            opacity: 0.7;
+            flex-wrap: wrap;
+        }
+        
+        .homework-actions {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .badge {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+        
+        .badge-active {
+            background: rgba(76, 175, 80, 0.1);
+            color: var(--success);
+            border: 1px solid rgba(76, 175, 80, 0.3);
+        }
+        
+        .badge-inactive {
+            background: rgba(158, 158, 158, 0.1);
+            color: #9e9e9e;
+            border: 1px solid rgba(158, 158, 158, 0.3);
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--text-color);
+            opacity: 0.7;
+        }
+        
+        .empty-state-icon {
+            font-size: 3rem;
+            margin-bottom: 20px;
+        }
+        
+        .back-btn {
+            display: inline-block;
+            margin-top: 30px;
+            color: var(--primary);
+            text-decoration: none;
+            padding: 10px 20px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            transition: all 0.3s ease;
+        }
+        
+        .back-btn:hover {
+            background: var(--primary);
+            color: white;
+        }
+        
+        @media (max-width: 768px) {
+            .homework-item {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 15px;
+            }
+            
+            .homework-actions {
+                width: 100%;
+                justify-content: flex-start;
+            }
+            
+            .stats {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- دکمه تغییر تم -->
+    <button class="theme-toggle" id="themeToggle" aria-label="تغییر تم">🌙</button>
+    
+    <div class="container">
+        <div class="header">
+            <h1>📝 مدیریت تکالیف</h1>
+            <p>ایجاد و مدیریت تکالیف برای حکمت‌جویان</p>
+        </div>
+        
+        <!-- آمار -->
+        <div class="stats">
+            <div class="stat-card">
+                <div class="stat-number">{{ total_homeworks }}</div>
+                <div>کل تکالیف</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">{{ active_homeworks }}</div>
+                <div>تکالیف فعال</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">{{ total_homeworks|add:"-active_homeworks" }}</div>
+                <div>تکالیف غیرفعال</div>
+            </div>
+        </div>
+        
+        <!-- اقدامات -->
+        <div class="actions">
+            <a href="{% url 'add_homework' %}" class="btn btn-primary">
+                ➕ تکلیف جدید
+            </a>
+            <a href="{% url 'teacher_dashboard' %}" class="btn btn-secondary">
+                🔙 بازگشت به داشبورد
+            </a>
+        </div>
+        
+        <!-- لیست تکالیف -->
+        <div class="homework-list">
+            {% if homeworks %}
+                {% for homework in homeworks %}
+                <div class="homework-item">
+                    <div class="homework-icon" style="background: rgba({{ forloop.counter|add:50 }}, {{ forloop.counter|add:100 }}, 234, 0.1); color: var(--primary);">
+                        {{ homework.get_file_icon }}
+                    </div>
+                    
+                    <div class="homework-info">
+                        <div class="homework-title">{{ homework.title }}</div>
+                        <div class="homework-meta">
+                            <span>📁 {{ homework.get_file_type_display }}</span>
+                            <span>🏫 {{ homework.grade }}</span>
+                            <span>👤 {{ homework.teacher.user.first_name }}</span>
+                            <span>📅 {{ homework.created_at|date:"Y/m/d" }}</span>
+                            {% if homework.deadline %}
+                            <span>⏰ مهلت: {{ homework.deadline|date:"Y/m/d" }}</span>
+                            {% endif %}
+                            <span>💾 {{ homework.get_file_size }}</span>
+                        </div>
+                        {% if homework.description %}
+                        <div style="margin-top: 10px; color: var(--text-color); opacity: 0.8; font-size: 0.9rem;">
+                            📋 {{ homework.description|truncatechars:100 }}
+                        </div>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="homework-actions">
+                        <span class="badge {% if homework.is_active %}badge-active{% else %}badge-inactive{% endif %}">
+                            {% if homework.is_active %}فعال{% else %}غیرفعال{% endif %}
+                        </span>
+                        <a href="{{ homework.file.url }}" target="_blank" class="btn btn-success" style="padding: 8px 15px;">
+                            👁️ مشاهده
+                        </a>
+                        <a href="{% url 'toggle_homework' homework.id %}" class="btn" style="padding: 8px 15px; background: var(--warning); color: white;">
+                            🔄 تغییر وضعیت
+                        </a>
+                        <a href="{% url 'delete_homework' homework.id %}" 
+                           class="btn btn-danger" 
+                           style="padding: 8px 15px;"
+                           onclick="return confirm('آیا از حذف این تکلیف اطمینان دارید؟')">
+                            🗑️ حذف
+                        </a>
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <div class="empty-state">
+                    <div class="empty-state-icon">📝</div>
+                    <h3>هنوز تکلیفی اضافه نکرده‌اید</h3>
+                    <p>اولین تکلیف خود را ایجاد کنید</p>
+                    <a href="{% url 'add_homework' %}" class="btn btn-primary" style="margin-top: 20px;">
+                        ➕ ایجاد تکلیف جدید
+                    </a>
+                </div>
+            {% endif %}
+        </div>
+        
+        <div style="text-align: center; margin-top: 30px;">
+            <a href="{% url 'teacher_dashboard' %}" class="back-btn">↩ بازگشت به داشبورد</a>
+        </div>
+    </div>
+    
+    <!-- اسکریپت تغییر تم -->
+    <script>
+        // مدیریت تغییر تم
+        const themeToggle = document.getElementById('themeToggle');
+        const body = document.body;
+        
+        // بررسی وضعیت تم از localStorage
+        const currentTheme = localStorage.getItem('theme') || 'light';
+        body.setAttribute('data-theme', currentTheme);
+        updateThemeIcon(currentTheme);
+
+        // تغییر تم با کلیک روی دکمه
+        themeToggle.addEventListener('click', function() {
+            const currentTheme = body.getAttribute('data-theme');
+            const newTheme = currentTheme === 'light' ? 'dark' : 'light';
+            
+            body.setAttribute('data-theme', newTheme);
+            localStorage.setItem('theme', newTheme);
+            updateThemeIcon(newTheme);
+            
+            // افزودن انیمیشن به دکمه
+            this.style.transform = 'rotate(360deg)';
+            setTimeout(() => {
+                this.style.transform = 'rotate(0deg)';
+            }, 300);
+        });
+
+        function updateThemeIcon(theme) {
+            themeToggle.textContent = theme === 'light' ? '🌙' : '☀️';
+            themeToggle.setAttribute('aria-label', 
+                theme === 'light' ? 'فعال کردن تم تاریک' : 'فعال کردن تم روشن');
+        }
+
+        // تغییر خودکار تم بر اساس ساعت
+        function setThemeByTime() {
+            const hour = new Date().getHours();
+            const isNight = hour >= 18 || hour < 6;
+            
+            if (isNight && !localStorage.getItem('theme')) {
+                body.setAttribute('data-theme', 'dark');
+                updateThemeIcon('dark');
+            }
+        }
+
+        // اجرای تغییر تم بر اساس ساعت (فقط اگر کاربر قبلاً تمی انتخاب نکرده باشد)
+        setThemeByTime();
+    </script>
+</body>
+</html>

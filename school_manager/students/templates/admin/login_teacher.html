@@ -1,0 +1,105 @@
+{% load i18n static %}
+<!DOCTYPE html>
+<html dir="rtl" lang="fa">
+<head>
+    <title>{% block title %}{{ title }} | مدیریت حکمت‌جویان{% endblock %}</title>
+    <style>
+        .teacher-login-section {
+            text-align: center;
+            margin: 30px 0;
+            padding: 25px;
+            background: linear-gradient(135deg, #fff8f8 0%, #ffffff 100%);
+            border-radius: 15px;
+            border: 3px solid #FF5722;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        }
+
+        .teacher-login-btn {
+            background: linear-gradient(135deg, #FF5722 0%, #E64A19 100%);
+            color: white;
+            padding: 15px 30px;
+            border-radius: 10px;
+            text-decoration: none;
+            font-weight: bold;
+            font-size: 16px;
+            display: inline-block;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(255, 87, 34, 0.4);
+            margin: 10px;
+        }
+
+        .teacher-login-btn:hover {
+            background: linear-gradient(135deg, #E64A19 0%, #D84315 100%);
+            color: white;
+            text-decoration: none;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.2);
+        }
+
+        body {
+            background: #f8f9fa;
+            font-family: Tahoma, Arial, sans-serif;
+        }
+        
+        .login-container {
+            max-width: 400px;
+            margin: 50px auto;
+            padding: 20px;
+        }
+        
+        .form-row {
+            margin-bottom: 15px;
+        }
+    </style>
+</head>
+<body>
+    <div class="login-container">
+        
+        <!-- بخش لاگین علمداران -->
+        <div class="teacher-login-section">
+            <h3 style="color: #FF5722; margin-bottom: 15px;">👨‍🏫 ورود علمداران</h3>
+            <p style="color: #666; margin: 15px 0; font-size: 14px;">
+                اگر علمدار هستید، از طریق پنل اختصاصی وارد شوید
+            </p>
+            <a href="/students/teacher/login/" class="teacher-login-btn">
+                🚀 ورود به پنل علمداران
+            </a>
+        </div>
+
+        <!-- جداکننده -->
+        <div style="display: flex; align-items: center; text-align: center; margin: 25px 0; color: #666;">
+            <div style="flex: 1; border-bottom: 1px solid #ddd;"></div>
+            <span style="padding: 0 15px; font-size: 14px;">یا</span>
+            <div style="flex: 1; border-bottom: 1px solid #ddd;"></div>
+        </div>
+
+        <!-- لاگین اصلی ادمین -->
+        <div style="background: white; padding: 25px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1);">
+            <h2 style="text-align: center; color: #333; margin-bottom: 20px;">ورود به مدیریت</h2>
+            
+            {% if form.errors %}
+            <p style="color: red; text-align: center; background: #ffebee; padding: 10px; border-radius: 5px;">
+                ❌ نام کاربری یا رمز عبور اشتباه است
+            </p>
+            {% endif %}
+
+            <form action="{{ app_path }}" method="post" id="login-form">
+                {% csrf_token %}
+                <div class="form-row">
+                    <label for="id_username">نام کاربری:</label>
+                    <input type="text" name="username" id="id_username" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px; margin-top: 5px;">
+                </div>
+                <div class="form-row">
+                    <label for="id_password">رمز عبور:</label>
+                    <input type="password" name="password" id="id_password" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px; margin-top: 5px;">
+                    <input type="hidden" name="next" value="{{ next }}">
+                </div>
+                <div style="text-align: center; margin-top: 20px;">
+                    <input type="submit" value="ورود به مدیریت" style="background: #4CAF50; color: white; padding: 12px 30px; border: none; border-radius: 5px; cursor: pointer; font-size: 16px;">
+                </div>
+            </form>
+        </div>
+
+    </div>
+</body>
+</html>

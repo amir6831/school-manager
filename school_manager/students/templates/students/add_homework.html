@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ایجاد تکلیف جدید - سامانه علمداران</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Tahoma', sans-serif;
+        }
+        
+        /* متغیرهای CSS برای تم */
+        :root {
+            --primary: #667eea;
+            --primary-dark: #5a6fd8;
+            --secondary: #764ba2;
+            --bg-color: #f5f7fb;
+            --card-bg: rgba(255, 255, 255, 0.95);
+            --text-color: #333;
+            --input-bg: #f8f9fa;
+            --border-color: #e1e5e9;
+            --shadow: 0 4px 12px rgba(0,0,0,0.1);
+            --success: #4CAF50;
+            --danger: #f44336;
+        }
+
+        [data-theme="dark"] {
+            --bg-color: #1a1a1a;
+            --card-bg: rgba(40, 40, 40, 0.95);
+            --text-color: #ffffff;
+            --input-bg: #2d2d2d;
+            --border-color: #444;
+            --shadow: 0 4px 12px rgba(0,0,0,0.3);
+            --success: #4CAF50;
+            --danger: #ef5350;
+        }
+
+        /* دکمه تغییر تم */
+        .theme-toggle {
+            position: fixed;
+            top: 15px;
+            left: 15px;
+            background: var(--card-bg);
+            border: 2px solid var(--border-color);
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 1.1rem;
+            transition: all 0.3s ease;
+            z-index: 1000;
+            box-shadow: var(--shadow);
+        }
+
+        .theme-toggle:hover {
+            transform: rotate(30deg);
+            border-color: var(--primary);
+        }
+
+        body {
+            background: var(--bg-color);
+            color: var(--text-color);
+            padding: 20px;
+            transition: all 0.3s ease;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: var(--card-bg);
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            transition: all 0.3s ease;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid var(--primary);
+        }
+        
+        .header h1 {
+            color: var(--text-color);
+            margin-bottom: 10px;
+        }
+        
+        .form-container {
+            background: var(--card-bg);
+            padding: 25px;
+            border-radius: 10px;
+            border: 1px solid var(--border-color);
+        }
+        
+        .form-group {
+            margin-bottom: 25px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: var(--text-color);
+        }
+        
+        .form-group input, 
+        .form-group select, 
+        .form-group textarea {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1.5px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            background: var(--input-bg);
+            color: var(--text-color);
+        }
+        
+        .form-group input:focus, 
+        .form-group select:focus, 
+        .form-group textarea:focus {
+            border-color: var(--primary);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        
+        .file-upload {
+            border: 2px dashed var(--border-color);
+            border-radius: 8px;
+            padding: 30px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: var(--input-bg);
+        }
+        
+        .file-upload:hover {
+            border-color: var(--primary);
+            background: var(--card-bg);
+        }
+        
+        .file-upload input[type="file"] {
+            display: none;
+        }
+        
+        .upload-icon {
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+            color: var(--primary);
+        }
+        
+        .file-info {
+            margin-top: 10px;
+            font-size: 0.9rem;
+            color: var(--text-color);
+            opacity: 0.7;
+        }
+        
+        .file-types {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        
+        .file-type-badge {
+            padding: 6px 12px;
+            background: rgba(102, 126, 234, 0.1);
+            border-radius: 20px;
+            font-size: 0.85rem;
+            color: var(--primary);
+            border: 1px solid rgba(102, 126, 234, 0.3);
+        }
+        
+        .btn {
+            padding: 15px 30px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1.1rem;
+            font-weight: 500;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+            width: 100%;
+            justify-content: center;
+        }
+        
+        .btn-primary:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+        }
+        
+        .btn-secondary {
+            background: var(--secondary);
+            color: white;
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+        }
+        
+        .messages {
+            margin-bottom: 20px;
+        }
+        
+        .alert {
+            padding: 15px 20px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            border-right: 4px solid;
+        }
+        
+        .alert-success {
+            background: rgba(76, 175, 80, 0.1);
+            color: var(--success);
+            border-right-color: var(--success);
+        }
+        
+        .alert-error {
+            background: rgba(244, 67, 54, 0.1);
+            color: var(--danger);
+            border-right-color: var(--danger);
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px;
+            }
+            
+            .form-container {
+                padding: 20px;
+            }
+            
+            .action-buttons {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- دکمه تغییر تم -->
+    <button class="theme-toggle" id="themeToggle" aria-label="تغییر تم">🌙</button>
+    
+    <div class="container">
+        <div class="header">
+            <h1>📝 ایجاد تکلیف جدید</h1>
+            <p>تکلیف جدید برای حکمت‌جویان ایجاد کنید</p>
+        </div>
+        
+        <!-- نمایش پیام‌ها -->
+        {% if messages %}
+        <div class="messages">
+            {% for message in messages %}
+            <div class="alert alert-{% if message.tags %}{{ message.tags }}{% endif %}">
+                {{ message }}
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+        
+        <div class="form-container">
+            <form method="POST" enctype="multipart/form-data">
+                {% csrf_token %}
+                
+                <div class="form-group">
+                    <label for="title">📌 عنوان تکلیف</label>
+                    <input type="text" id="title" name="title" required 
+                           placeholder="عنوان تکلیف را وارد کنید">
+                </div>
+                
+                <div class="form-group">
+                    <label for="description">📋 توضیحات تکلیف (اختیاری)</label>
+                    <textarea id="description" name="description" rows="4" 
+                              placeholder="توضیحات تکلیف را اینجا وارد کنید"></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label for="grade">📚 دوره</label>
+                    <select name="grade" id="grade" class="form-control" required>
+                        <option value="">انتخاب دوره</option>
+                        <option value="حضرت عمار">حضرت عمار</option>
+                        <option value="حضرت یاسر">حضرت یاسر</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="file_type">📁 نوع فایل</label>
+                    <select id="file_type" name="file_type" required>
+                        <option value="">-- انتخاب نوع فایل --</option>
+                        {% for type_code, type_name in file_types %}
+                        <option value="{{ type_code }}">
+                            {% if type_code == 'text' %}📝{% elif type_code == 'pdf' %}📄{% elif type_code == 'image' %}🖼️{% elif type_code == 'video' %}🎬{% elif type_code == 'audio' %}🎵{% endif %}
+                            {{ type_name }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="deadline">⏰ مهلت تحویل (اختیاری)</label>
+                    <input type="date" id="deadline" name="deadline">
+                </div>
+                
+                <div class="form-group">
+                    <label>📎 آپلود فایل</label>
+                    <div class="file-upload" id="fileUploadArea">
+                        <div class="upload-icon">📤</div>
+                        <div style="font-weight: bold; margin-bottom: 10px; color: var(--text-color);">
+                            برای آپلود فایل کلیک کنید یا فایل را اینجا رها کنید
+                        </div>
+                        <div class="file-info">
+                            حداکثر حجم: 50 مگابایت
+                        </div>
+                        <input type="file" id="file" name="file" required 
+                               accept=".txt,.pdf,.doc,.docx,.jpg,.jpeg,.png,.gif,.mp4,.avi,.mov,.mp3,.wav">
+                        <div class="file-types">
+                            <span class="file-type-badge">📝 متن (.txt, .doc, .docx)</span>
+                            <span class="file-type-badge">📄 PDF (.pdf)</span>
+                            <span class="file-type-badge">🖼️ تصویر (.jpg, .png, .gif)</span>
+                            <span class="file-type-badge">🎬 ویدیو (.mp4, .avi, .mov)</span>
+                            <span class="file-type-badge">🎵 صدا (.mp3, .wav)</span>
+                        </div>
+                    </div>
+                    <div id="fileName" style="margin-top: 10px; color: var(--text-color); font-size: 0.9rem;"></div>
+                </div>
+                
+                <button type="submit" class="btn btn-primary">
+                    💾 ایجاد تکلیف
+                </button>
+                <input type="hidden" name="city" value="ثبت نشده">
+            </form>
+            
+            <div class="action-buttons">
+                <a href="{% url 'teacher_homework' %}" class="btn btn-secondary" style="flex: 1;">
+                    ↩ بازگشت به لیست تکالیف
+                </a>
+                <a href="{% url 'teacher_dashboard' %}" class="btn" style="flex: 1; background: var(--border-color); color: var(--text-color);">
+                    🏠 بازگشت به داشبورد
+                </a>
+            </div>
+        </div>
+    </div>
+    
+    <!-- اسکریپت تغییر تم -->
+    <script>
+        // مدیریت تغییر تم
+        const themeToggle = document.getElementById('themeToggle');
+        const body = document.body;
+        
+        // بررسی وضعیت تم از localStorage
+        const currentTheme = localStorage.getItem('theme') || 'light';
+        body.setAttribute('data-theme', currentTheme);
+        updateThemeIcon(currentTheme);
+
+        // تغییر تم با کلیک روی دکمه
+        themeToggle.addEventListener('click', function() {
+            const currentTheme = body.getAttribute('data-theme');
+            const newTheme = currentTheme === 'light' ? 'dark' : 'light';
+            
+            body.setAttribute('data-theme', newTheme);
+            localStorage.setItem('theme', newTheme);
+            updateThemeIcon(newTheme);
+            
+            // افزودن انیمیشن به دکمه
+            this.style.transform = 'rotate(360deg)';
+            setTimeout(() => {
+                this.style.transform = 'rotate(0deg)';
+            }, 300);
+        });
+
+        function updateThemeIcon(theme) {
+            themeToggle.textContent = theme === 'light' ? '🌙' : '☀️';
+            themeToggle.setAttribute('aria-label', 
+                theme === 'light' ? 'فعال کردن تم تاریک' : 'فعال کردن تم روشن');
+        }
+
+        // تغییر خودکار تم بر اساس ساعت
+        function setThemeByTime() {
+            const hour = new Date().getHours();
+            const isNight = hour >= 18 || hour < 6;
+            
+            if (isNight && !localStorage.getItem('theme')) {
+                body.setAttribute('data-theme', 'dark');
+                updateThemeIcon('dark');
+            }
+        }
+
+        // اجرای تغییر تم بر اساس ساعت (فقط اگر کاربر قبلاً تمی انتخاب نکرده باشد)
+        setThemeByTime();
+        
+        // مدیریت آپلود فایل
+        const fileInput = document.getElementById('file');
+        const fileUploadArea = document.getElementById('fileUploadArea');
+        const fileNameDisplay = document.getElementById('fileName');
+        
+        fileUploadArea.addEventListener('click', () => {
+            fileInput.click();
+        });
+        
+        fileUploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            fileUploadArea.style.borderColor = 'var(--primary)';
+            fileUploadArea.style.background = 'var(--card-bg)';
+        });
+        
+        fileUploadArea.addEventListener('dragleave', () => {
+            fileUploadArea.style.borderColor = 'var(--border-color)';
+            fileUploadArea.style.background = 'var(--input-bg)';
+        });
+        
+        fileUploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            fileUploadArea.style.borderColor = 'var(--border-color)';
+            fileUploadArea.style.background = 'var(--input-bg)';
+            
+            if (e.dataTransfer.files.length) {
+                fileInput.files = e.dataTransfer.files;
+                updateFileName();
+            }
+        });
+        
+        fileInput.addEventListener('change', updateFileName);
+        
+        function updateFileName() {
+            if (fileInput.files.length > 0) {
+                const file = fileInput.files[0];
+                const fileSize = (file.size / (1024 * 1024)).toFixed(2); // به مگابایت
+                fileNameDisplay.innerHTML = `
+                    <strong>✅ فایل انتخاب شده:</strong> ${file.name}<br>
+                    <small>حجم: ${fileSize} MB | نوع: ${file.type || 'نامشخص'}</small>
+                `;
+                fileUploadArea.style.borderColor = 'var(--success)';
+            } else {
+                fileNameDisplay.innerHTML = '';
+                fileUploadArea.style.borderColor = 'var(--border-color)';
+            }
+        }
+        
+        // اعتبارسنجی فرم
+        const form = document.querySelector('form');
+        form.addEventListener('submit', function(e) {
+            const file = fileInput.files[0];
+            const maxSize = 50 * 1024 * 1024; // 50 مگابایت
+            
+            if (file && file.size > maxSize) {
+                e.preventDefault();
+                alert('حجم فایل نباید بیشتر از 50 مگابایت باشد!');
+                return false;
+            }
+        });
+    </script>
+</body>
+</html>

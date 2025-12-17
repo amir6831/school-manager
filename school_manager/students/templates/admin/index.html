@@ -1,0 +1,154 @@
+{% extends "admin/base_site.html" %}
+{% load i18n static %}
+
+{% block extrastyle %}
+{{ block.super }}
+<style>
+.teacher-panel-main {
+    text-align: center;
+    padding: 35px 25px;
+    background: linear-gradient(135deg, #fff8f8 0%, #ffffff 100%);
+    border-radius: 20px;
+    margin: 25px 0 35px 0;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.12);
+    border: 3px solid #FF5722;
+    position: relative;
+    overflow: hidden;
+}
+
+.teacher-panel-main::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 100%;
+    height: 5px;
+    background: linear-gradient(135deg, #FF5722 0%, #E64A19 100%);
+}
+
+.teacher-panel-main h2 {
+    color: #FF5722;
+    margin-bottom: 15px;
+    font-size: 28px;
+    font-weight: bold;
+}
+
+.teacher-panel-btn {
+    background: linear-gradient(135deg, #FF5722 0%, #E64A19 100%);
+    color: white;
+    padding: 18px 40px;
+    border-radius: 12px;
+    text-decoration: none;
+    font-weight: bold;
+    font-size: 18px;
+    display: inline-block;
+    transition: all 0.4s ease;
+    box-shadow: 0 6px 20px rgba(255, 87, 34, 0.4);
+    border: none;
+    cursor: pointer;
+    margin: 10px;
+}
+
+.teacher-panel-btn:hover {
+    background: linear-gradient(135deg, #E64A19 0%, #D84315 100%);
+    color: white;
+    text-decoration: none;
+    transform: translateY(-4px);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+}
+
+.teacher-icon-main {
+    font-size: 4em;
+    margin-bottom: 15px;
+    display: block;
+}
+
+.welcome-message {
+    color: #666;
+    margin-bottom: 25px;
+    font-size: 17px;
+    line-height: 1.6;
+}
+
+.current-user {
+    background: #e3f2fd;
+    padding: 15px;
+    border-radius: 10px;
+    margin: 20px 0;
+    border-right: 4px solid #2196F3;
+}
+
+.user-info {
+    font-size: 16px;
+    color: #333;
+    font-weight: bold;
+}
+
+.user-role {
+    color: #666;
+    font-size: 14px;
+    margin-top: 5px;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div id="content-main">
+
+    <!-- نمایش اطلاعات کاربر فعلی -->
+    <div class="current-user">
+        <div class="user-info">
+            👤 کاربر: {{ user.get_full_name|default:user.username }}
+        </div>
+        <div class="user-role">
+            {% if user.is_superuser %}
+            🛡️ نقش: مدیر کل سیستم
+            {% elif user.is_staff %}
+            ⚙️ نقش: کاربر مدیریت
+            {% else %}
+            👨‍🏫 نقش: علمدار
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- دکمه پنل علمداران - فقط برای مدیران نمایش داده شود -->
+    {% if user.is_superuser or user.is_staff %}
+    <div class="teacher-panel-main">
+        <span class="teacher-icon-main">👨‍🏫</span>
+        <h2>پنل اختصاصی علمداران</h2>
+        <p class="welcome-message">
+            علمداران محترم می‌توانند از طریق این پنل به مدیریت حکمت‌جویان و گزارش‌گیری دسترسی داشته باشند
+        </p>
+        
+        <a href="{% url 'students:teacher_login' %}" class="teacher-panel-btn">
+            🚀 ورود به پنل علمداران
+        </a>
+        
+        <div style="margin-top: 20px; color: #888; font-size: 14px;">
+            این لینک مخصوص دسترسی علمداران به پنل اختصاصی می‌باشد
+        </div>
+    </div>
+    {% else %}
+    <!-- اگر کاربر علمدار است، لینک مستقیم به پنل علمداران نمایش داده شود -->
+    <div class="teacher-panel-main" style="border-color: #4CAF50;">
+        <span class="teacher-icon-main">👨‍🏫</span>
+        <h2 style="color: #4CAF50;">پنل علمداران</h2>
+        <p class="welcome-message">
+            شما به عنوان علمدار به پنل مدیریت اختصاصی دسترسی دارید
+        </p>
+        
+        <a href="{% url 'students:teacher_dashboard' %}" class="teacher-panel-btn" style="background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%);">
+            📊 رفتن به پنل علمداران
+        </a>
+        
+        <div style="margin-top: 20px; color: #888; font-size: 14px;">
+            برای مدیریت حکمت‌جویان و مشاهده گزارش‌ها روی دکمه بالا کلیک کنید
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- محتوای اصلی ادمین -->
+    {% include "admin/app_list.html" with app_list=app_list show_changelinks=True %}
+
+</div>
+{% endblock %}

@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="fa">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>داشبورد علمدار - سامانه حکمت‌جویان</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Tahoma', 'Segoe UI', sans-serif;
+        }
+
+        :root {
+            --primary: #4CAF50;
+            --primary-dark: #45a049;
+            --secondary: #2196F3;
+            --accent: #FF9800;
+            --success: #4CAF50;
+            --warning: #FF9800;
+            --danger: #f44336;
+            --info: #2196F3;
+            --bg-color: #f5f5f5;
+            --card-bg: white;
+            --text-color: #333;
+            --border-color: #e1e5e9;
+            --light: #f8f9fa;
+            --dark: #343a40;
+        }
+
+        [data-theme="dark"] {
+            --bg-color: #1a1a1a;
+            --card-bg: #2d2d2d;
+            --text-color: #ffffff;
+            --border-color: #444;
+            --light: #2d2d2d;
+        }
+
+        body {
+            background: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.6;
+            transition: all 0.3s ease;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* دکمه تغییر تم */
+        .theme-toggle {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            background: var(--card-bg);
+            border: 2px solid var(--border-color);
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 1.3rem;
+            transition: all 0.3s ease;
+            z-index: 1000;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.2);
+        }
+
+        .theme-toggle:hover {
+            transform: rotate(30deg);
+            border-color: var(--primary);
+        }
+
+        /* هدر */
+        .header {
+            background: var(--card-bg);
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 3px 15px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+            text-align: center;
+            border-top: 4px solid var(--primary);
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .user-badge {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: var(--primary);
+            color: white;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+
+        .header h1 {
+            color: var(--primary);
+            margin-bottom: 8px;
+            font-size: 1.8rem;
+        }
+
+        .header p {
+            color: var(--text-color);
+            opacity: 0.7;
+            font-size: 1rem;
+        }
+
+        /* منو - بهینه‌شده برای موبایل */
+        .menu {
+            background: var(--card-bg);
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 3px 15px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+            transition: all 0.3s ease;
+        }
+
+        .menu-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+        }
+
+        .menu-item {
+            background: var(--light);
+            padding: 12px 8px;
+            border-radius: 10px;
+            text-align: center;
+            text-decoration: none;
+            color: var(--text-color);
+            transition: all 0.3s ease;
+            border: 1px solid var(--border-color);
+            min-height: 70px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .menu-item:hover {
+            background: var(--primary);
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(76, 175, 80, 0.3);
+        }
+
+        .menu-icon {
+            font-size: 1.2rem;
+            margin-bottom: 5px;
+            display: block;
+        }
+
+        .menu-text {
+            font-size: 0.75rem;
+            font-weight: 500;
+            line-height: 1.2;
+        }
+
+        /* آمار */
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            margin: 20px 0;
+        }
+
+        .stat-card {
+            background: var(--card-bg);
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+            border-top: 3px solid var(--primary);
+        }
+
+        .stat-card:hover {
+            transform: translateY(-2px);
+        }
+
+        .stat-card.boys { border-top-color: var(--secondary); }
+        .stat-card.girls { border-top-color: #E91E63; }
+        .stat-card.experience { border-top-color: var(--accent); }
+
+        .stat-icon {
+            font-size: 1.5rem;
+            margin-bottom: 8px;
+            display: block;
+        }
+
+        .stat-number {
+            font-size: 1.4rem;
+            font-weight: bold;
+            color: var(--text-color);
+            margin-bottom: 3px;
+        }
+
+        .stat-label {
+            color: var(--text-color);
+            opacity: 0.7;
+            font-size: 0.7rem;
+            font-weight: 500;
+        }
+
+        /* محتوای اصلی */
+        .content {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .section {
+            background: var(--card-bg);
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+        }
+
+        .section h3 {
+            color: var(--primary);
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--border-color);
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* لیست‌ها */
+        .list {
+            list-style: none;
+        }
+
+        .list-item {
+            padding: 10px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            transition: background 0.3s ease;
+        }
+
+        .list-item:hover {
+            background: var(--light);
+        }
+
+        .list-item:last-child {
+            border-bottom: none;
+        }
+
+        .student-avatar {
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-left: 10px;
+            font-size: 1rem;
+            flex-shrink: 0;
+        }
+
+        .student-avatar.male {
+            background: #e3f2fd;
+            color: var(--secondary);
+        }
+
+        .student-avatar.female {
+            background: #fce4ec;
+            color: #E91E63;
+        }
+
+        .student-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .student-name {
+            font-weight: 600;
+            font-size: 0.85rem;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .student-city {
+            color: var(--text-color);
+            opacity: 0.7;
+            font-size: 0.75rem;
+        }
+
+        .activity-icon {
+            width: 30px;
+            height: 30px;
+            background: var(--light);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-left: 10px;
+            color: var(--primary);
+            font-size: 0.9rem;
+            flex-shrink: 0;
+        }
+
+        .activity-content {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .activity-text {
+            font-size: 0.85rem;
+            margin-bottom: 3px;
+            font-weight: 500;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .activity-time {
+            color: var(--text-color);
+            opacity: 0.6;
+            font-size: 0.7rem;
+        }
+
+        /* اقدامات سریع */
+        .quick-actions {
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 2px solid var(--border-color);
+        }
+
+        .btn {
+            display: block;
+            width: 100%;
+            padding: 10px;
+            background: var(--primary);
+            color: white;
+            text-decoration: none;
+            text-align: center;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .btn:hover {
+            background: var(--primary-dark);
+            transform: translateY(-1px);
+            box-shadow: 0 3px 10px rgba(76, 175, 80, 0.3);
+        }
+
+        .btn-secondary {
+            background: var(--secondary);
+        }
+
+        .btn-secondary:hover {
+            background: #1976D2;
+        }
+
+        /* وضعیت آنلاین */
+        .online-status {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 15px;
+            padding: 8px 12px;
+            background: var(--light);
+            border-radius: 8px;
+            font-size: 0.8rem;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            background: var(--success);
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+
+        /* ریسپانسیو */
+        @media (max-width: 768px) {
+            .container {
+                padding: 15px;
+            }
+            
+            .content {
+                grid-template-columns: 1fr;
+                gap: 12px;
+            }
+            
+            .menu-grid {
+                grid-template-columns: repeat(4, 1fr);
+                gap: 6px;
+            }
+            
+            .stats {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 8px;
+            }
+            
+            .theme-toggle {
+                top: 10px;
+                left: 10px;
+                width: 40px;
+                height: 40px;
+                font-size: 1.1rem;
+            }
+            
+            .header {
+                padding: 20px 15px;
+            }
+            
+            .header h1 {
+                font-size: 1.4rem;
+            }
+            
+            .user-badge {
+                position: static;
+                display: inline-block;
+                margin-bottom: 10px;
+            }
+            
+            .section {
+                padding: 15px;
+            }
+            
+            .menu-item {
+                padding: 10px 5px;
+                min-height: 60px;
+            }
+            
+            .menu-icon {
+                font-size: 1.1rem;
+            }
+            
+            .menu-text {
+                font-size: 0.7rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .menu-grid {
+                grid-template-columns: repeat(4, 1fr);
+                gap: 4px;
+            }
+            
+            .stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .stat-card {
+                padding: 12px 8px;
+            }
+            
+            .stat-icon {
+                font-size: 1.3rem;
+            }
+            
+            .stat-number {
+                font-size: 1.2rem;
+            }
+            
+            .stat-label {
+                font-size: 0.65rem;
+            }
+            
+            .theme-toggle {
+                top: 8px;
+                left: 8px;
+                width: 35px;
+                height: 35px;
+                font-size: 1rem;
+            }
+        }
+
+        @media (max-width: 360px) {
+            .menu-grid {
+                grid-template-columns: repeat(4, 1fr);
+            }
+            
+            .menu-item {
+                padding: 8px 4px;
+                min-height: 55px;
+            }
+            
+            .menu-icon {
+                font-size: 1rem;
+                margin-bottom: 3px;
+            }
+            
+            .menu-text {
+                font-size: 0.65rem;
+            }
+            
+            .container {
+                padding: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- دکمه تغییر تم -->
+    <button class="theme-toggle" id="themeToggle" aria-label="تغییر تم">🌙</button>
+
+    <div class="container">
+        <!-- هدر -->
+        <div class="header">
+            <div class="user-badge"> {{ teacher.subject }}</div>
+            <h1>🎓 پنل مدیریت علمداران</h1>
+            <p>خوش آمدید {{ request.user.first_name }} {{ request.user.last_name }}</p>
+        </div>
+
+        <!-- منو - بهینه‌شده برای موبایل -->
+        <div class="menu">
+             <div class="menu-grid">
+                <a href="{% url 'teacher_dashboard' %}" class="menu-item">
+                    <span class="menu-icon">📊</span>
+                    <span class="menu-text">داشبورد</span>
+                </a>
+                <a href="{% url 'teacher_student_list' %}" class="menu-item">
+                    <span class="menu-icon">👥</span>
+                    <span class="menu-text">حکمت جویان</span>
+                </a>
+                <a href="{% url 'teacher_statistics' %}" class="menu-item">
+                    <span class="menu-icon">📈</span>
+                    <span class="menu-text">آمار</span>
+                </a>
+                <a href="{% url 'teacher_profile' %}" class="menu-item">
+                    <span class="menu-icon">👤</span>
+                    <span class="menu-text">پروفایل</span>
+                </a>
+                <a href="{% url 'teacher_homework' %}" class="menu-item">
+                    <span class="menu-icon">📝</span>
+                    <span class="menu-text">تکالیف</span>
+                </a>
+                <a href="#" class="menu-item">
+                    <span class="menu-icon">📅</span>
+                    <span class="menu-text">برنامه</span>
+                </a>
+                <a href="#" class="menu-item">
+                    <span class="menu-icon">💬</span>
+                    <span class="menu-text">پیام‌ها</span>
+                </a>
+                <a href="{% url 'teacher_logout' %}" class="menu-item">
+                    <span class="menu-icon">🚪</span>
+                    <span class="menu-text">خروج</span>
+                </a>
+                <a href="{% url 'add_student' %}" class="menu-item">
+                    <span class="menu-icon">➕</span>
+                    <span class="menu-text">ثبت جدید</span>
+                </a>
+            </div>
+        </div>
+
+    <script>
+        // مدیریت تغییر تم
+        const themeToggle = document.getElementById('themeToggle');
+        const body = document.body;
+        
+        // بررسی وضعیت تم از localStorage
+        const currentTheme = localStorage.getItem('theme') || 'light';
+        body.setAttribute('data-theme', currentTheme);
+        updateThemeIcon(currentTheme);
+
+        // تغییر تم با کلیک روی دکمه
+        themeToggle.addEventListener('click', function() {
+            const currentTheme = body.getAttribute('data-theme');
+            const newTheme = currentTheme === 'light' ? 'dark' : 'light';
+            
+            body.setAttribute('data-theme', newTheme);
+            localStorage.setItem('theme', newTheme);
+            updateThemeIcon(newTheme);
+            
+            // افزودن انیمیشن به دکمه
+            this.style.transform = 'rotate(360deg)';
+            setTimeout(() => {
+                this.style.transform = 'rotate(0deg)';
+            }, 300);
+        });
+
+        function updateThemeIcon(theme) {
+            themeToggle.textContent = theme === 'light' ? '🌙' : '☀️';
+            themeToggle.setAttribute('aria-label', 
+                theme === 'light' ? 'فعال کردن تم تاریک' : 'فعال کردن تم روشن');
+        }
+
+        // تغییر خودکار تم بر اساس ساعت
+        function setThemeByTime() {
+            const hour = new Date().getHours();
+            const isNight = hour >= 18 || hour < 6;
+            
+            if (isNight && !localStorage.getItem('theme')) {
+                body.setAttribute('data-theme', 'dark');
+                updateThemeIcon('dark');
+            }
+        }
+
+        // اجرای تغییر تم بر اساس ساعت (فقط اگر کاربر قبلاً تمی انتخاب نکرده باشد)
+        setThemeByTime();
+
+        // نمایش تاریخ و ساعت
+        function updateDateTime() {
+            const now = new Date();
+            const options = { 
+                year: 'numeric', 
+                month: 'long', 
+                day: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            };
+            const dateTimeString = now.toLocaleDateString('fa-IR', options);
+            // می‌توانید این تاریخ را در جایی از صفحه نمایش دهید
+        }
+
+        updateDateTime();
+        setInterval(updateDateTime, 60000); // هر دقیقه آپدیت شود
+    </script>
+</body>
+</html>
