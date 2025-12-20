@@ -1,3 +1,6 @@
+# Environment variables
+.env
+
 # Virtual Environment
 school_env/
 
@@ -7,9 +10,9 @@ __pycache__/
 *.log
 
 # Django
-school_manager/db.sqlite3
-school_manager/media/
-school_manager/staticfiles/
+db.sqlite3
+media/
+staticfiles/
 
 # IDE
 .vscode/
